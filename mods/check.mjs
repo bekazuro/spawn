@@ -35,6 +35,13 @@ const SECRET = [
   // three long base64url segments are a credential shape, not prose.
   // Short or two-segment dotted strings still pass.
   /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}={0,2}(?![A-Za-z0-9_-])/,
+  // A Slack token pasted on its own has no secret label either: its
+  // documented prefixes (xoxb/xoxp/xoxa/xoxr/xoxs/xoxc, xapp app-level,
+  // xwfp workflow, and the xoxe/xoxe.xoxb rotating forms) name the
+  // credential class, so a long hyphenated value under one is refused
+  // like the shapes above (the shape common.ts noSecrets refuses);
+  // short suffixes and prose still pass.
+  /\b(?:xox[baprcs]|xapp|xwfp|xoxe(?:\.xox[bap])?)-[A-Za-z0-9](?:[A-Za-z0-9-]{8,}[A-Za-z0-9])/,
 ];
 
 function exact(errors, at, value, keys) {
