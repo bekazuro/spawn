@@ -1362,6 +1362,28 @@ test("a bare JWT is rejected, the same credential rejected after Bearer", () => 
   assert.deepEqual(checkTemplate(template, "test", "proposed"), []);
 });
 
+test("an unlabeled Slack token is rejected, the shape common.ts noSecrets refuses", () => {
+  for (const secret of [
+    `xoxb-${"1".repeat(12)}-${"a1".repeat(12)}`,
+    `xoxp-${"2".repeat(12)}-${"b2".repeat(12)}`,
+    `xapp-1-${"A1".repeat(6)}-${"3".repeat(12)}-${"c3".repeat(16)}`,
+    `xoxe.xoxb-1-${"d4".repeat(16)}`,
+    `xoxe-1-${"e5".repeat(16)}`,
+  ]) {
+    const template = artTemplate(["art.image_generate"]);
+    template.input_brief = `Draw [reference]. Use ${secret} here`;
+    assert.ok(
+      checkTemplate(template, "test", "proposed").includes("test.input_brief: looks like it contains a secret"),
+      secret,
+    );
+  }
+  for (const prose of ["xoxb-short and xapp-1 ids.", "Ordinary text about Slack bot tokens."]) {
+    const template = artTemplate(["art.image_generate"]);
+    template.description = prose;
+    assert.deepEqual(checkTemplate(template, "test", "proposed"), [], prose);
+  }
+});
+
 test("catalogue with a flipped safety policy fails", () => {
   for (const mutate of [
     (catalogue) => { catalogue.policy.automatic_provider_calls = true; },
